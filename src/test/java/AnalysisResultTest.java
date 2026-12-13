@@ -37,4 +37,12 @@ class AnalysisResultTest {
         assertEquals(List.of("медицина", "финансы"),
                 List.copyOf(result.getPercents().keySet()));
     }
+
+    @Test
+    void tieBetweenTopicsIsNotDetermined() {
+        AnalysisResult result = new AnalysisResult(Map.of(
+                "медицина", Map.of("боль", 5),
+                "финансы", Map.of("банк", 5)), 100);
+        assertEquals("не определена", result.getWinner());
+    }
 }

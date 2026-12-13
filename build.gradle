@@ -57,6 +57,7 @@ javadoc {
     options.encoding = 'UTF-8'
     options.charSet = 'UTF-8'
     options.addBooleanOption('private', true)
+    options.addBooleanOption('Xdoclint:all', true)
 }
 
 test {

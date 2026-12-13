@@ -40,4 +40,15 @@ class TextReaderTest {
         Files.writeString(file, "просто текст, а не документ Word");
         assertThrows(IOException.class, () -> new TextReader().read(file.toFile()));
     }
+
+    @Test
+    void tooLargeFileThrowsException() throws IOException {
+        Path file = tempDir.resolve("big.txt");
+        try (RandomAccessFile raf = new RandomAccessFile(file.toFile(), "rw")) {
+            raf.setLength(11L * 1024 * 1024);
+        }
+        IOException e = assertThrows(IOException.class,
+                () -> new TextReader().read(file.toFile()));
+        assertTrue(e.getMessage().contains("слишком большой"));
+    }
 }

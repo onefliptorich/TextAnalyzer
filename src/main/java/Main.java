@@ -9,11 +9,19 @@ import javafx.application.Application;
  * с путём к файлу в первом аргументе работает в консольном режиме.
  */
 public class Main {
+    /** Журнал работы класса. */
     private static final Logger LOG = LogManager.getLogger(Main.class);
+
+    /**
+     * Создаёт экземпляр точки входа приложения.
+     */
+    public Main() {
+    }
 
     /**
      * Запускает приложение.
      *
+     * @param args пустой массив для окна либо путь к анализируемому файлу
      */
     public static void main(String[] args) {
         if (args.length == 0) {
@@ -26,6 +34,7 @@ public class Main {
     /**
      * Консольный режим: анализирует файл, выводит результат и сохраняет отчёт.
      *
+     * @param file анализируемый файл
      */
     private static void runConsole(File file) {
         try {
@@ -44,6 +53,8 @@ public class Main {
     /**
      * Убирает пробелы по краям и кавычки из пути к файлу.
      *
+     * @param path исходный путь
+     * @return очищенный путь
      */
     private static String clean(String path) {
         return path.trim().replace("\"", "");
@@ -52,6 +63,7 @@ public class Main {
     /**
      * Выводит в консоль определённую тематику и проценты по всем темам.
      *
+     * @param result результат анализа
      */
     private static void printResult(AnalysisResult result) {
         System.out.println("Тематика текста: " + result.getWinner());

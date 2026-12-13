@@ -17,23 +17,49 @@ import javafx.stage.*;
  * и диаграммы совпадений.
  */
 public class AnalyzerApp extends Application {
+
+    /** Журнал работы класса. */
     private static final Logger LOG = LogManager.getLogger(AnalyzerApp.class);
 
     /** Сколько самых частых слов показывать на диаграмме слов. */
     private static final int TOP_WORDS = 10;
 
+    /** Сервис анализа файлов. */
     private final AnalysisService service = new AnalysisService();
+
+    /** Подпись с именем выбранного файла. */
     private final Label fileLabel = new Label("Файл не выбран");
+
+    /** Подпись с результатом анализа. */
     private final Label resultLabel = new Label("Выберите файл для анализа");
+
+    /** Кнопка сохранения отчёта. */
     private final Button saveButton = new Button("Сохранить отчёт");
+
+    /** Диаграмма процентов по темам. */
     private final BarChart<String, Number> topicChart = createChart("Совпадения по темам", "Тема", "Процент слов, %");
+
+    /** Диаграмма частых слов победившей темы. */
     private final BarChart<String, Number> wordChart = createChart("Частые слова победившей темы", "Слово",
             "Вхождений");
 
+    /** Последний проанализированный файл. */
     private File currentFile;
+
+    /** Результат последнего анализа. */
     private AnalysisResult currentResult;
 
-    /** Строит окно приложения из панели кнопок, заголовка результата и диаграмм. */
+    /**
+     * Создаёт экземпляр графического приложения.
+     */
+    public AnalyzerApp() {
+    }
+
+    /**
+     * Строит окно приложения из панели кнопок, заголовка результата и диаграмм.
+     *
+     * @param stage главное окно
+     */
     @Override
     public void start(Stage stage) {
         resultLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -48,7 +74,12 @@ public class AnalyzerApp extends Application {
         stage.show();
     }
 
-    /** Создаёт панель с кнопками выбора файла и сохранения отчёта. */
+    /**
+     * Создаёт панель с кнопками выбора файла и сохранения отчёта.
+     *
+     * @param stage окно-владелец диалога выбора файла
+     * @return панель кнопок
+     */
     private HBox createToolbar(Stage stage) {
         Button chooseButton = new Button("Выбрать файл…");
         chooseButton.setOnAction(e -> chooseFile(stage));
@@ -60,7 +91,11 @@ public class AnalyzerApp extends Application {
         return toolbar;
     }
 
-    /** Размещает обе диаграммы рядом на равных долях ширины. */
+    /**
+     * Размещает обе диаграммы рядом на равных долях ширины.
+     *
+     * @return панель с диаграммами
+     */
     private HBox createCharts() {
         HBox charts = new HBox(10, topicChart, wordChart);
         HBox.setHgrow(topicChart, Priority.ALWAYS);
@@ -68,7 +103,11 @@ public class AnalyzerApp extends Application {
         return charts;
     }
 
-    /** Открывает диалог выбора файла и запускает анализ выбранного файла. */
+    /**
+     * Открывает диалог выбора файла и запускает анализ выбранного файла.
+     *
+     * @param stage окно-владелец диалога
+     */
     private void chooseFile(Stage stage) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Выберите текстовый файл");
@@ -80,7 +119,11 @@ public class AnalyzerApp extends Application {
         }
     }
 
-    /** Запускает анализ в фоновом потоке, чтобы окно не зависало. */
+    /**
+     * Запускает анализ в фоновом потоке, чтобы окно не зависало.
+     *
+     * @param file анализируемый файл
+     */
     private void analyze(File file) {
         fileLabel.setText(file.getName());
         resultLabel.setText("Анализ...");
@@ -100,7 +143,12 @@ public class AnalyzerApp extends Application {
         thread.start();
     }
 
-    /** Показывает результат анализа: тематику и обе диаграммы. */
+    /**
+     * Показывает результат анализа: тематику и обе диаграммы.
+     *
+     * @param file   проанализированный файл
+     * @param result результат анализа
+     */
     private void showResult(File file, AnalysisResult result) {
         currentFile = file;
         currentResult = result;
@@ -115,7 +163,11 @@ public class AnalyzerApp extends Application {
         saveButton.setDisable(false);
     }
 
-    /** Заполняет диаграмму процентов по темам. */
+    /**
+     * Заполняет диаграмму процентов по темам.
+     *
+     * @param percents соответствие «тема - процент»
+     */
     private void fillTopicChart(Map<String, Double> percents) {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         percents.forEach((topic, percent) -> series.getData().add(new XYChart.Data<>(topic, percent)));
@@ -126,6 +178,9 @@ public class AnalyzerApp extends Application {
     /**
      * Заполняет диаграмму самых частых слов победившей темы.
      * Если тема не определена, диаграмма очищается.
+     *
+     * @param result результат анализа
+     * @param winner название победившей темы
      */
     private void fillWordChart(AnalysisResult result, String winner) {
         wordChart.getData().clear();
@@ -153,7 +208,11 @@ public class AnalyzerApp extends Application {
         }
     }
 
-    /** Показывает сообщение об ошибке и записывает её в журнал. */
+    /**
+     * Показывает сообщение об ошибке и записывает её в журнал.
+     *
+     * @param error произошедшая ошибка
+     */
     private void showError(Throwable error) {
         LOG.error("Ошибка работы программы: {}", error.getMessage());
         LOG.debug("Подробности ошибки", error);
@@ -164,7 +223,14 @@ public class AnalyzerApp extends Application {
         alert.showAndWait();
     }
 
-    /** Создаёт столбчатую диаграмму с подписями осей. */
+    /**
+     * Создаёт столбчатую диаграмму с подписями осей.
+     *
+     * @param title  заголовок диаграммы
+     * @param xLabel подпись горизонтальной оси
+     * @param yLabel подпись вертикальной оси
+     * @return настроенная диаграмма
+     */
     private static BarChart<String, Number> createChart(String title, String xLabel,
             String yLabel) {
         CategoryAxis xAxis = new CategoryAxis();
